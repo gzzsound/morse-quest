@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morse Quest</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="scene.js"></script>
+<script defer src="app.js"></script>
+<script defer src="train.js"></script>
+<link rel="stylesheet" href="arcade.css">
+<script defer src="arcade.js"></script>
+</head>
+<body class="home">
+<header><nav>
+<h1><img id="logo" src="logos/turbo.svg" alt="Morse Quest"></h1>
+<script>
+  const logoStyle=new URLSearchParams(location.search).get('logo')
+  if(['buddy','sunset'].includes(logoStyle))document.getElementById('logo').src='logos/'+logoStyle+'.svg'
+</script>
+<button id="home" hidden><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>Home</button>
+<button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q7 7 0 14"/></svg></button>
+<button id="book"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Code book</button>
+</nav></header>
+<section id="scene" aria-label="Sender and receiver robots">
+<canvas id="land"></canvas>
+<svg id="route" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M0 75 Q50 -50 100 75" stroke="#fffbee" stroke-width="3" stroke-dasharray="7 9" vector-effect="non-scaling-stroke" fill="none"/></svg>
+<div id="parcel"><svg viewBox="0 0 20 15"><path fill="#ffce40" stroke="#271e43" stroke-width="1.5" d="M1 1h18v13H1z"/><path fill="#ffe980" stroke="#271e43" d="M1 2l9 7 9-7M1 14l6-6m12 6l-6-6"/></svg></div>
+<div class="bot left"><b>Sender</b><svg viewBox="0 0 42 42" aria-hidden="true"></svg></div>
+<div class="bot right"><b>Receiver</b><svg viewBox="0 0 42 42" aria-hidden="true"></svg></div>
+</section>
+<section id="menu" aria-labelledby="choose">
+<h2 id="choose">Choose your mode</h2>
+<div id="options">
+<button id="typeMode" data-mode="type">
+<svg viewBox="0 0 32 28" aria-hidden="true">
+<path fill="#71caff" d="M1 4h30v21H1z"/><path fill="#b6f3ff" d="M1 4h30v3H1z"/>
+<path fill="#3485e9" d="M2 22h28v3H2z"/>
+<path d="m1 6 15 11L31 6M2 24l10-10m18 10L20 14" stroke="#1b3870" stroke-width="2"/>
+<path fill="#fff38d" d="M24 0h3v3h3v3h-3v3h-3V6h-3V3h3Z"/></svg>
+<strong>Type message</strong><small>Watch your words fly</small></button>
+<button id="tapMode" data-mode="tap">
+<svg viewBox="0 0 32 28" aria-hidden="true">
+<path fill="#9c7fee" d="M1 19h30v7H1z"/><path fill="#dbbaff" d="M1 19h30v3H1Z"/>
+<path fill="#ffb540" d="M4 13h5v7H4zm19 3h4v4h-4z"/>
+<path stroke="#eeeaff" stroke-width="3" d="M5 14l20-5"/>
+<path fill="#ff607a" d="M18 3h12v7H18z"/><path fill="#ffbaaf" d="M18 3h12v3H18z"/>
+<path fill="#ffe45a" d="M2 3h3v3H2zm5 0h8v3H7z"/></svg>
+<strong>Tap Morse</strong><small>Send dots and dashes</small></button>
+<button id="trainMode" data-mode="train">
+<svg viewBox="0 0 32 28" aria-hidden="true">
+<path fill="#20a697" d="M0 5h32v20H19v2h-6v-2H0z"/>
+<path fill="#83f7cf" d="M2 2h10v2h3v19h-3v-2H2zM30 2H20v2h-3v19h3v-2h10z"/>
+<path fill="#efffdc" d="M2 2h10v2H2zm18 0h10v2H20z"/>
+<path fill="#237681" d="M5 8h2v2H5zm3 0h5v2H8zm-3 5h7v2H5zm15-5h7v2h-7zm0 5h3v2h-3zm5 0h2v2h-2z"/></svg>
+<strong>Morse Academy</strong><small>Learn and remember</small></button>
+<button id="gameMode" data-mode="game">
+<svg viewBox="0 0 32 28" aria-hidden="true">
+<path fill="#ff9a30" fill-rule="evenodd" d="M1 4h30v8l-5 5H6l-5-5zm3 3v4l3 3h18l3-3V7z"/>
+<path fill="#ffcf31" d="M7 1h18v12l-7 6v3h5v4H9v-4h5v-3l-7-6Z"/>
+<path fill="#fff395" d="M7 1h18v3H7zm0 3h3v8H7zm2 18h14v2H9z"/>
+<path fill="#f88532" d="m16 4 2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z"/></svg>
+<strong>Game</strong><small>Win stars for each quest</small></button>
+</div>
+</section>
+<div id="warp" hidden aria-hidden="true">
+<div class="streaks"></div><div class="splash"><img src="logos/turbo.svg" alt=""><span></span></div>
+</div>
+<main hidden>
+<section class="panel" id="lesson" hidden aria-label="Morse Academy">
+<div class="academyTitle"><span id="level"></span><h2 id="stage"></h2></div>
+<div id="prompt"><span id="learnLetter"></span><div id="pattern"></div></div>
+<span id="progress"></span>
+</section>
+<section class="panel" id="challenge" hidden aria-label="Game challenge">
+<div class="choices"><button id="letters" aria-pressed="true">Letters</button><button id="words" aria-pressed="false">Words</button></div>
+<div class="mission">Send <span id="target"></span></div>
+<div class="rewards"><span id="stars" aria-label="Stars earned">★ 0</span><button id="next">Skip →</button></div>
+</section>
+<section class="panel">
+<h2 id="modeTitle" tabindex="-1"></h2>
+<div id="typed">
+<div class="field"><input aria-label="Your message" id="message" maxlength="40" value="HELLO" placeholder="Type a message…" autocomplete="off" spellcheck="false"><button aria-label="Clear message" id="clear">×</button></div>
+<button id="send"><svg viewBox="0 0 24 24"><path d="M2 10 22 2l-8 20-4-9zM10 13 22 2"/></svg>Send message</button>
+</div>
+<div id="manual" hidden>
+<p id="trainGuide" hidden></p>
+<div id="answers" hidden></div>
+<button id="key" aria-label="Morse key" aria-describedby="hint"><span>Tap or hold</span><kbd>Space</kbd></button>
+<div class="tools" id="lessonTools" hidden><button id="demo">▶ Show me</button><button id="retry">Undo</button><button id="advance">Check</button></div>
+<div class="tools" id="tapTools"><button id="clue" hidden>Hint</button><button id="gap">Add space</button><button id="undo">Undo</button><button id="erase">Clear</button></div>
+</div>
+</section>
+<section class="panel receive">
+<h2><svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></svg>Received message</h2>
+<output id="result"></output>
+<div id="status" role="status">Waiting for signal</div>
+</section>
+<section class="panel code">
+<div id="academyMap" hidden></div>
+<div class="row" id="codeHeading"><h2>Morse code</h2><div class="legend"><i></i>Dot <i class="dash"></i>Dash</div>
+<label class="speed"><svg viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3zM12 14l5-6"/></svg><select id="speed" aria-label="Signal speed"><option value="240">Slow</option><option value="130" selected>Normal</option><option value="65">Fast</option></select></label></div>
+<p id="hint" hidden>Tap for a dot. Hold for a dash. Pause to finish a letter. Try <strong>A</strong> with a tap and a hold!</p>
+
+<p id="guide" hidden>Tap for a dot. Hold for a dash. Pause after each letter.</p><div id="tiles"></div>
+</section>
+</main>
+<dialog><div class="row"><h2>Code book</h2><button id="close" aria-label="Close">×</button></div>
+<p>A dot is a short beep. A dash lasts three times as long. Tap a letter to add it to your message!</p><div id="alphabet"></div></dialog>
+</body></html>

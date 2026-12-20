@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 114 20" fill-rule="evenodd">
+<title>Morse Quest</title>
+<defs><g id="letters"><g fill="#fff9eb"><path transform="translate(0)" d="M0 10V0H3L5 3 7 0H10V10H7V4L5 7 3 4V10Z"/><path transform="translate(11)" d="M0 4H1V3H6V4H7V9H6V10H1V9H0ZM2.5 5V8H4.5V5Z"/><path transform="translate(19)" d="M0 3H2V4H3V3H6V5.5H3V10H0Z"/><path transform="translate(26)" d="M1 3H7V5H2.5V5.8H6V6.5H7V9H6V10H0V8H4.5V7.3H1V6.5H0V4H1Z"/><path transform="translate(34)" d="M0 4H1V3H6V4H7V7.4H2.5V8.2H7V10H1V9H0ZM2.5 4.8V5.9H4.5V4.8Z"/></g><g fill="#ffdb54"><path transform="translate(47)" d="M0 2L2 0H6L8 2V7L9 8V11H7L6 10H2L0 8ZM3 2.5V7.5H5V2.5Z"/><path transform="translate(57)" d="M0 3H2.5V8H4.5V3H7V10H1V9H0Z"/><path transform="translate(65)" d="M0 4H1V3H6V4H7V7.4H2.5V8.2H7V10H1V9H0ZM2.5 4.8V5.9H4.5V4.8Z"/><path transform="translate(73)" d="M1 3H7V5H2.5V5.8H6V6.5H7V9H6V10H0V8H4.5V7.3H1V6.5H0V4H1Z"/><path transform="translate(81)" d="M1 1H4V3H6V5H4V8H6V10H2V9H1V5H0V3H1Z"/></g></g></defs>
+<path fill="#10102a" d="M0 5H2V3H8V0H11V3H17V5H19V8H21V14H19V17H2V14H0Z"/>
+<path fill="#ffda54" d="M8 0H11V3H8Z"/><path fill="#579ffc" d="M0 8H2V13H0ZM19 8H21V13H19ZM3 5H18V16H3Z"/>
+<path fill="#81efff" d="M3 5H18V13H3Z"/><path fill="#171934" d="M5 7H16V14H5Z"/>
+<path fill="#77ffdf" d="M6 9H8V12H6ZM13 9H15V12H13ZM9 12H12V13H9Z"/><g transform="translate(24 4)"><g stroke-linejoin="round" paint-order="stroke fill">
+<use href="#letters" y="1.7" stroke="#0d0e25" stroke-width="2.3"/>
+<use href="#letters" y="1" stroke="#773e8f" stroke-width="1.2"/>
+<use href="#letters" y=".35" stroke="#392363" stroke-width=".65"/>
+<use href="#letters"/></g></g><path transform="translate(21 3)" fill="#ffdb54" d="M0 -1.7L.45 -.45 1.7 0 .45 .45 0 1.7 -.45 .45 -1.7 0 -.45 -.45Z"/>
+</svg>
