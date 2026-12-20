@@ -10,7 +10,7 @@ const codes={
 }
 const input=$('#message'),send=$('#send'),result=$('#result'),statusLine=$('#status'),parcel=$('#parcel'),sound=$('#sound')
 const envelope=parcel.innerHTML, reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let run=null,audio,tone
+let run=null,audio,tone,minimumStop=0
 function tile(letter,button=false,pattern=codes[letter]){
   const el=document.createElement(button?'button':'div')
   el.className='tile'
@@ -79,18 +79,39 @@ for(const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,?!"){
   }
   $('#alphabet').append(el)
 }
+function setSession(type){
+  // On iOS the Morse signals are the primary audio for listening lessons.
+  try{
+    if(navigator.audioSession)navigator.audioSession.type=type
+  }catch{/* Audio session types are optional. */}
+}
 function enableAudio(){
-  if(!window.AudioContext)return
-  audio??=new AudioContext()
-  audio.resume()
+  if(sound.ariaPressed!=='true')return
+  const Context=window.AudioContext||window.webkitAudioContext
+  if(!Context)return
+  try{
+    if(!audio||audio.state==='closed'){
+      setSession('playback')
+      audio=new Context()
+    }
+    if(audio.state!=='running')return audio.resume().catch(()=>{})
+  }catch{
+    setSession('auto')
+    sound.ariaPressed='false'
+  }
 }
 sound.onclick=()=>{
   const enabled=sound.ariaPressed!=='true'
   sound.ariaPressed=String(enabled)
-  if(enabled)enableAudio()
-  else {
+  if(enabled){
+    enableAudio()
+    beep(120)
+  }else{
     tone?.stop()
     stopJingle()
+    audio?.close().catch(()=>{})
+    audio=tone=null
+    setSession('auto')
   }
 }
 const notes=new Set()
@@ -121,6 +142,7 @@ function playJingle(success){
 function beep(ms){
   if(sound.ariaPressed!=='true'||!audio)return
   const t=audio.currentTime,end=t+ms/1000
+  minimumStop=t+.065
   tone=audio.createOscillator()
   tone.frequency.value=620
   const gain=audio.createGain()
@@ -334,10 +356,11 @@ function finishLetter(){
   if(game&&hasMiss())playJingle(false)
   robot(1,false,false,game?!hasMiss():letter!=='✕')
 }
-function stopHold(){
+function stopHold(released=false){
   clearTimeout(dashTimer)
   held=null
-  tone?.stop()
+  // A fast touch can end before the first audio buffer has rendered.
+  if(tone)tone.stop(released?Math.max(audio.currentTime,minimumStop):0)
   tone=null
   key.classList.remove('held')
   keyFace.textContent='Tap or hold'
@@ -368,7 +391,8 @@ function startPress(id,start){
 function release(id,end,cancel=false){
   if(held?.id!==id)return
   const symbol=end-held.start>=dashTime?'-':'.'
-  stopHold()
+  if(!cancel&&audio&&audio.state!=='running')enableAudio()
+  stopHold(!cancel)
   if(!cancel){
     if(!training)pending+=symbol
     const signal=document.createElement('div')
@@ -424,7 +448,24 @@ function switchMode(mode){
   if(manual&&!key.disabled)key.focus({preventScroll:true})
 }
 key.oncontextmenu=e=>e.preventDefault()
+// Mobile WebKit may cancel a pointer even when the touch completes normally.
+// Track a single touch through touchend, and keep pointer events for mouse and pen.
+const touchKey='ontouchstart' in window
+if(touchKey){
+  key.addEventListener('touchstart',e=>{
+    e.preventDefault()
+    startPress('touch'+e.changedTouches[0].identifier,e.timeStamp)
+  },{passive:false})
+  function endTouch(e){
+    for(const touch of e.changedTouches){
+      release('touch'+touch.identifier,e.timeStamp,e.type==='touchcancel')
+    }
+  }
+  key.addEventListener('touchend',endTouch)
+  key.addEventListener('touchcancel',endTouch)
+}
 key.onpointerdown=e=>{
+  if(touchKey&&e.pointerType==='touch')return
   if(e.button!==0||held)return
   key.setPointerCapture(e.pointerId)
   startPress(e.pointerId,e.timeStamp)

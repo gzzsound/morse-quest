@@ -17,6 +17,8 @@ const wipe=[
 ]
 async function navigate(mode){
   if(document.body.inert||mode===activeMode)return
+  // Unlock Web Audio during the menu tap, before the animated transition.
+  if(mode)enableAudio()
   const previous=activeMode
   const title=mode?$('#'+mode+'Mode strong').textContent:'Home'
   const animate=!reduced.matches
