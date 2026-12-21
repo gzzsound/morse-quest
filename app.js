@@ -85,11 +85,19 @@ function setSession(type){
     if(navigator.audioSession)navigator.audioSession.type=type
   }catch{/* Audio session types are optional. */}
 }
+function closeAudio(){
+  tone?.stop()
+  stopJingle()
+  if(audio&&audio.state!=='closed')audio.close().catch(()=>{})
+  audio=tone=null
+  setSession('auto')
+}
 function enableAudio(){
   if(sound.ariaPressed!=='true')return
   const Context=window.AudioContext||window.webkitAudioContext
   if(!Context)return
   try{
+    if(audio?.state==='interrupted')closeAudio()
     if(!audio||audio.state==='closed'){
       setSession('playback')
       audio=new Context()
@@ -106,13 +114,7 @@ sound.onclick=()=>{
   if(enabled){
     enableAudio()
     beep(120)
-  }else{
-    tone?.stop()
-    stopJingle()
-    audio?.close().catch(()=>{})
-    audio=tone=null
-    setSession('auto')
-  }
+  }else closeAudio()
 }
 const notes=new Set()
 function stopJingle(){
@@ -434,6 +436,9 @@ function switchMode(mode){
   $('#gap').hidden=game
   $('#lesson').hidden=$('#lessonTools').hidden=$('#trainGuide').hidden=!training
   $('#tapTools').hidden=training
+  $('#attempt').hidden=true
+  $('.receive').hidden=training
+  $(training?'#manual':'.receive').append(statusLine)
   $('#academyMap').hidden=!training
   $('#codeHeading').hidden=$('#tiles').hidden=training
   $('#answers').hidden=true
@@ -500,3 +505,30 @@ $('#erase').onclick=()=>{
   parcel.innerHTML=envelope
   showManual()
 }
+
+// iOS may restore a page with a Web Audio clock that no longer advances.
+// Discard the old context and create its replacement inside the next user gesture.
+function leavePage(){
+  if(held)release(held.id,performance.now(),true)
+  if(run){
+    reset()
+    if(training)showLesson()
+  }
+  if(audio)closeAudio()
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)leavePage()
+})
+window.addEventListener('pagehide',leavePage)
+window.addEventListener('pageshow',event=>{
+  if(event.persisted)leavePage()
+})
+function recoverAudio(event){
+  if(sound.contains(event.target))return
+  if(!document.hidden&&!document.body.classList.contains('home')&&audio?.state!=='running'){
+    enableAudio()
+  }
+}
+document.addEventListener('touchend',recoverAudio,{capture:true,passive:true})
+document.addEventListener('click',recoverAudio,true)
+document.addEventListener('keydown',recoverAudio,true)

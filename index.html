@@ -77,7 +77,7 @@
 <div class="mission">Send <span id="target"></span></div>
 <div class="rewards"><span id="stars" aria-label="Stars earned">★ 0</span><button id="next">Skip →</button></div>
 </section>
-<section class="panel">
+<section class="panel" id="sender">
 <h2 id="modeTitle" tabindex="-1"></h2>
 <div id="typed">
 <div class="field"><input aria-label="Your message" id="message" maxlength="40" value="HELLO" placeholder="Type a message…" autocomplete="off" spellcheck="false"><button aria-label="Clear message" id="clear">×</button></div>
@@ -85,6 +85,7 @@
 </div>
 <div id="manual" hidden>
 <p id="trainGuide" hidden></p>
+<span id="attempt" hidden></span>
 <div id="answers" hidden></div>
 <button id="key" aria-label="Morse key" aria-describedby="hint"><span>Tap or hold</span><kbd>Space</kbd></button>
 <div class="tools" id="lessonTools" hidden><button id="demo">▶ Show me</button><button id="retry">Undo</button><button id="advance">Check</button></div>

@@ -172,7 +172,8 @@ function showLesson(){
     button.onclick=()=>grade(option===letter)
     return button
   }))
-  result.textContent=done?letter:meet?marks(pattern):marks(entered)
+  $('#attempt').hidden=!memory||done||!entered
+  $('#attempt').textContent=marks(entered)
   statusText(feedback||(done?task.message:listen||meet?(played?'Your turn!':'Ready to play'):copy?'Follow the rhythm':'Take your time'),miss?'miss':done?'done':'')
   if(!$('#academyMap').childElementCount||done)drawMap()
 }
